@@ -1,0 +1,930 @@
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090c;--bg2:#0f1117;--bg3:#161a22;--bg4:#1c2130;
+  --green:#00d084;--red:#ff4455;--blue:#3b8ff5;--gold:#f5b731;
+  --text:#dde4f0;--text2:#7a8899;--border:#222b3a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-size:13px}
+#app{display:grid;grid-template-rows:46px 1fr;height:100vh;min-height:620px;overflow:hidden}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:10px}
+.logo{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;letter-spacing:1.5px;color:#fff;white-space:nowrap}
+.logo-icon{width:26px;height:26px;background:var(--green);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000}
+.logo em{color:var(--green);font-style:normal}
+.nav-link{padding:5px 10px;border-radius:5px;cursor:pointer;color:var(--text2);font-size:11px;transition:.2s}
+.nav-link.active,.nav-link:hover{background:var(--bg3);color:var(--text)}
+.spacer{flex:1}
+.mode-pill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;transition:.2s}
+.mode-pill.demo{background:#252a10;color:#c8e02a;border:1px solid #4a5a15}
+.mode-pill.real{background:#0d2a15;color:var(--green);border:1px solid #1a5a30}
+.bal-top{font-size:11px;color:var(--text2)}
+.bal-top b{color:var(--text)}
+.btn-top{background:var(--green);color:#000;border:none;border-radius:5px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer}
+
+#main{display:grid;grid-template-columns:255px 1fr 215px;overflow:hidden;height:100%}
+#left{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;padding:10px;gap:6px}
+.slabel{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.9px;margin-top:4px}
+select,input[type=number],input[type=text],input[type=password]{width:100%;background:var(--bg4);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:6px 8px;font-size:12px;outline:none;font-family:'Barlow',sans-serif}
+select:focus,input:focus{border-color:var(--blue)}
+.field-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.field{background:var(--bg4);border:1px solid var(--border);border-radius:5px;padding:5px 7px}
+.field label{font-size:9px;color:var(--text2);display:block;margin-bottom:1px}
+.field input{background:none;border:none;color:var(--text);font-size:12px;font-weight:600;width:100%;outline:none;padding:0}
+.risk-card{background:var(--bg4);border:1px solid var(--border);border-radius:7px;padding:7px 9px;display:flex;align-items:center;gap:8px}
+.risk-icon{width:30px;height:30px;background:#1a2540;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.btn-start{width:100%;padding:10px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.5px;margin-top:2px}
+.btn-start.idle{background:var(--green);color:#000}
+.btn-start.running{background:#b01020;color:#fff}
+.soros-card{background:#0d1a2a;border:1px solid #1a3050;border-radius:7px;padding:8px 10px}
+.soros-row{display:flex;justify-content:space-between;font-size:11px;padding:2px 0}
+.soros-bar{height:6px;background:var(--bg4);border-radius:3px;margin:4px 0;overflow:hidden}
+.soros-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .5s}
+.stat-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);font-size:11px}
+.stat-row:last-child{border:none}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+#center{display:flex;flex-direction:column;overflow:hidden}
+#tabs{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:2px;flex-shrink:0}
+.tab{padding:7px 12px;font-size:11px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+#views{flex:1;overflow:hidden;position:relative}
+#view-chart{position:absolute;inset:0;display:flex;flex-direction:column}
+#view-config{position:absolute;inset:0;overflow-y:auto;padding:16px;display:none}
+#view-trades{position:absolute;inset:0;overflow-y:auto;padding:10px;display:none;gap:4px;flex-direction:column}
+#chart-wrap{flex:1;position:relative;overflow:hidden}
+canvas#cvs{display:block}
+.chart-overlay{position:absolute;top:8px;left:10px;pointer-events:none}
+.sym{font-size:13px;font-weight:700}
+.price-big{font-size:20px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.ohlc{display:flex;gap:8px;font-size:10px;color:var(--text2);margin-top:1px}
+.sig-badge{position:absolute;top:50%;right:14px;transform:translateY(-50%);padding:7px 14px;border-radius:7px;font-size:13px;font-weight:700;opacity:0;transition:.4s;border:2px solid transparent;pointer-events:none}
+.sig-badge.rise{background:#0a2a1a;color:var(--green);border-color:var(--green);opacity:1}
+.sig-badge.fall{background:#2a0a10;color:var(--red);border-color:var(--red);opacity:1}
+#rsi-strip{height:64px;background:var(--bg3);border-top:1px solid var(--border);padding:4px 10px 2px;flex-shrink:0}
+.rsi-lbl{font-size:9px;color:var(--text2);margin-bottom:2px}
+canvas#rsiCvs{display:block}
+
+/* Config panel */
+.cfg-section{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px}
+.cfg-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cfg-title span{font-size:14px}
+.cfg-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.cfg-row label{font-size:11px;color:var(--text2)}
+.cfg-row input{width:100%}
+.conn-status{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:6px;font-size:12px;margin-top:8px}
+.conn-status.ok{background:#0a2018;border:1px solid var(--green);color:var(--green)}
+.conn-status.err{background:#2a0a10;border:1px solid var(--red);color:var(--red)}
+.conn-status.pending{background:#1a1a0a;border:1px solid var(--gold);color:var(--gold)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.err{background:var(--red)}
+.dot.pending{background:var(--gold);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-cfg{width:100%;padding:9px;border-radius:6px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;margin-top:6px}
+.ai-log{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:11px;font-family:'Share Tech Mono',monospace;height:120px;overflow-y:auto;color:var(--green);margin-top:6px}
+.ai-log-line{padding:1px 0;border-bottom:1px solid #111;color:var(--text2)}
+.ai-log-line.signal{color:var(--green)}
+.ai-log-line.trade{color:var(--gold)}
+.ai-log-line.win{color:var(--green)}
+.ai-log-line.loss{color:var(--red)}
+.ai-log-line.info{color:var(--blue)}
+
+/* Trade items */
+.trade-item{background:var(--bg4);border:1px solid var(--border);border-radius:5px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.tdir{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px}
+.tdir.rise{background:#0a2a1a;color:var(--green)}
+.tdir.fall{background:#2a0a10;color:var(--red)}
+.tres{font-size:12px;font-weight:700}
+
+#right{background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;padding:10px;gap:7px;overflow-y:auto}
+.ptitle{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.mfield{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+.mfield label{color:var(--text2)}
+.btn-grp{display:flex;align-items:center;gap:5px}
+.bsm{background:var(--bg4);border:1px solid var(--border);color:var(--text);width:22px;height:22px;border-radius:3px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1}
+.vdisp{font-size:12px;font-weight:600;min-width:22px;text-align:center}
+.btn-rise{width:100%;padding:10px;background:#0a2a1a;border:1.5px solid var(--green);color:var(--green);border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center}
+.btn-fall{width:100%;padding:10px;background:#2a0a10;border:1.5px solid var(--red);color:var(--red);border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.btn-rise:hover{background:#103a20}.btn-fall:hover{background:#3a1015}
+.ai-side{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px}
+.arow{display:flex;justify-content:space-between;font-size:11px;padding:2px 0}
+.rsi-gauge{height:7px;background:var(--bg4);border-radius:3px;margin:5px 0;overflow:hidden}
+.rsi-fill{height:100%;border-radius:3px;transition:width .5s}
+.rsi-zones{display:flex;justify-content:space-between;font-size:9px;color:var(--text2)}
+.conf-bar{height:5px;background:var(--bg4);border-radius:2px;margin:3px 0;overflow:hidden}
+.conf-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .5s}
+.ws-dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:4px;transition:.3s}
+.ws-dot.on{background:var(--green);box-shadow:0 0 5px var(--green)}
+.ws-dot.pend{background:var(--gold);animation:blink 1s infinite}
+</style>
+
+<h2 class="sr-only">Elit Trader — plataforma integrada com Deriv WebSocket e IA Claude</h2>
+
+<div id="app">
+  <div id="topbar">
+    <div class="logo"><div class="logo-icon">ET</div>ELIT <em>TRADER</em></div>
+    <div class="nav-link active">Início</div>
+    <div class="nav-link" onclick="showTab('config')">Configurar API</div>
+    <div class="nav-link">Suporte</div>
+    <div class="spacer"></div>
+    <div class="bal-top">Saldo: <b id="bal-top">$0.00</b></div>
+    <div class="mode-pill demo" id="mode-pill" onclick="toggleMode()">DEMO</div>
+    <button class="btn-top" onclick="showTab('config')">⚙ Configurar Deriv</button>
+  </div>
+
+  <div id="main">
+    <!-- LEFT -->
+    <div id="left">
+      <div class="slabel">Configurações da IA</div>
+      <div style="font-size:16px;font-weight:700;color:var(--green)" id="pnl-display">$0 (0%)</div>
+
+      <div class="slabel">Mercado</div>
+      <select id="mkt" onchange="changeMkt()">
+        <option value="R_10">Volatility 10 Index</option>
+        <option value="R_25">Volatility 25 Index</option>
+        <option value="R_50">Volatility 50 Index</option>
+        <option value="R_75">Volatility 75 Index</option>
+        <option value="R_100">Volatility 100 Index</option>
+      </select>
+      <div style="font-size:10px;color:var(--green);margin-top:2px" id="mkt-sub">Volatilidade constante · tique a cada 2s</div>
+
+      <div class="slabel">Estratégia IA</div>
+      <select id="strat">
+        <option>IA RSI + Soros Pro</option>
+        <option>IA RSI Conservador</option>
+        <option>IA RSI Agressivo</option>
+      </select>
+
+      <div class="slabel">Modo</div>
+      <select id="speed">
+        <option>⚡ Veloz — Mais trades</option>
+        <option selected>⚖ Balanceado</option>
+        <option>🎯 Preciso — Menos trades</option>
+      </select>
+
+      <div class="slabel">Valores</div>
+      <div class="field-row">
+        <div class="field"><label>Stake base</label><input id="stake" type="number" value="1" min="0.35" step="0.5"/></div>
+        <div class="field"><label>Lucro alvo</label><input id="tp" type="number" value="20"/></div>
+        <div class="field"><label>Stop loss</label><input id="sl" type="number" value="1000"/></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10px;color:var(--text2)">
+        <span id="stake-pct">1.84% do saldo</span>
+        <span id="tp-pct" style="color:var(--green)">36.78% do saldo</span>
+      </div>
+
+      <div class="slabel">Gerenciamento de risco</div>
+      <div class="risk-card">
+        <div class="risk-icon">🛡</div>
+        <div style="flex:1">
+          <div style="font-size:11px;font-weight:600">Soros — Lucro 10x · Perda máx 3x</div>
+          <div style="font-size:10px;color:var(--gold)">⚠ Médio risco</div>
+          <div style="font-size:10px;color:var(--text2)">Reinveste lucro até 10x, para após 3 perdas</div>
+        </div>
+      </div>
+
+      <div class="soros-card">
+        <div class="slabel" style="margin-top:0">Ciclo Soros atual</div>
+        <div class="soros-row"><span style="color:var(--text2)">Nível</span><span id="soros-lvl" style="font-weight:700;color:var(--gold)">0 / 10</span></div>
+        <div class="soros-bar"><div class="soros-fill" id="soros-fill" style="width:0%"></div></div>
+        <div class="soros-row"><span style="color:var(--text2)">Stake atual</span><span id="soros-stake" style="color:var(--green);font-weight:700">$1.00</span></div>
+        <div class="soros-row"><span style="color:var(--text2)">Perdas seguidas</span><span id="soros-losses" style="color:var(--red);font-weight:700">0 / 3</span></div>
+        <div class="soros-row"><span style="color:var(--text2)">Lucro ciclo</span><span id="soros-profit" style="font-weight:700">$0.00</span></div>
+      </div>
+
+      <button class="btn-start idle" id="btn-ia" onclick="toggleIA()">▶ Iniciar IA</button>
+
+      <div style="margin-top:4px">
+        <div class="slabel">Sessão</div>
+        <div class="stat-row"><span style="color:var(--text2)">Total trades</span><span class="stat-val" id="s-trades">0</span></div>
+        <div class="stat-row"><span style="color:var(--text2)">Vitórias</span><span class="pos" id="s-wins">0</span></div>
+        <div class="stat-row"><span style="color:var(--text2)">Derrotas</span><span class="neg" id="s-losses">0</span></div>
+        <div class="stat-row"><span style="color:var(--text2)">Lucro total</span><span id="s-profit">$0.00</span></div>
+        <div class="stat-row"><span style="color:var(--text2)">Win rate</span><span id="s-wr">—</span></div>
+        <div class="stat-row"><span style="color:var(--text2)">Deriv WS</span><span><span class="ws-dot" id="ws-dot"></span><span id="ws-status">Desconectado</span></span></div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div id="center">
+      <div id="tabs">
+        <div class="tab active" id="tab-chart" onclick="showTab('chart')">Gráfico</div>
+        <div class="tab" id="tab-digits" onclick="showTab('digits')">Dígitos</div>
+        <div class="tab" id="tab-trades" onclick="showTab('trades')">Negociações</div>
+        <div class="tab" id="tab-logs" onclick="showTab('logs')">Registros</div>
+        <div class="tab" id="tab-config" onclick="showTab('config')">⚙ API Deriv</div>
+        <div class="spacer"></div>
+        <span id="tick-info" style="font-size:10px;color:var(--text2);padding:0 6px">Simulado</span>
+      </div>
+      <div id="views">
+        <!-- CHART -->
+        <div id="view-chart">
+          <div id="chart-wrap">
+            <canvas id="cvs"></canvas>
+            <div class="chart-overlay">
+              <div class="sym" id="sym-lbl">Volatility 10 Index · Deriv</div>
+              <div class="price-big" id="price-big">—</div>
+              <div class="ohlc">
+                <span>Abr <span id="o-o">—</span></span>
+                <span style="color:var(--green)">Máx <span id="o-h">—</span></span>
+                <span style="color:var(--red)">Mín <span id="o-l">—</span></span>
+                <span>Fch <span id="o-c">—</span></span>
+              </div>
+            </div>
+            <div class="sig-badge" id="sig-badge"></div>
+          </div>
+          <div id="rsi-strip">
+            <div class="rsi-lbl">RSI (14) — <span id="rsi-lbl-val" style="color:var(--blue)">50.0</span> &nbsp;|&nbsp; <span id="rsi-zone" style="color:var(--text2)">Neutro</span></div>
+            <canvas id="rsiCvs"></canvas>
+          </div>
+        </div>
+
+        <!-- TRADES -->
+        <div id="view-trades"></div>
+
+        <!-- CONFIG -->
+        <div id="view-config">
+          <div class="cfg-section">
+            <div class="cfg-title"><span>🔌</span> Conexão Deriv WebSocket</div>
+            <div class="cfg-row">
+              <label>App ID da Deriv <span style="color:var(--text2)">(obtenha em app.deriv.com/account/api-token)</span></label>
+              <input type="text" id="cfg-appid" placeholder="Ex: 16929" value="16929"/>
+            </div>
+            <div class="cfg-row">
+              <label>API Token Deriv <span style="color:var(--text2)">(Token com permissão de Trade)</span></label>
+              <input type="password" id="cfg-token" placeholder="Cole seu token aqui..."/>
+            </div>
+            <div class="cfg-row">
+              <label>Ambiente</label>
+              <select id="cfg-env">
+                <option value="demo">Demo (frontend.binaryws.com)</option>
+                <option value="real">Real (ws.binaryws.com)</option>
+              </select>
+            </div>
+            <button class="btn-cfg" onclick="connectDeriv()">🔗 Conectar à Deriv</button>
+            <div class="conn-status err" id="conn-status"><span class="dot err" id="conn-dot"></span><span id="conn-text">Não conectado</span></div>
+          </div>
+
+          <div class="cfg-section">
+            <div class="cfg-title"><span>🤖</span> IA Claude Integrada</div>
+            <div class="cfg-row">
+              <label>Anthropic API Key <span style="color:var(--text2)">(para análise IA em tempo real)</span></label>
+              <input type="password" id="cfg-claude" placeholder="sk-ant-..."/>
+            </div>
+            <div class="cfg-row">
+              <label>Frequência de análise IA</label>
+              <select id="cfg-ai-freq">
+                <option value="5">A cada 5 tiques</option>
+                <option value="10" selected>A cada 10 tiques</option>
+                <option value="20">A cada 20 tiques</option>
+              </select>
+            </div>
+            <button class="btn-cfg" style="background:var(--green);color:#000" onclick="testClaude()">🧠 Testar IA Claude</button>
+            <div class="ai-log" id="ai-log"><div class="ai-log-line info">[Elit Trader] Sistema iniciado. Configure a API para começar.</div></div>
+          </div>
+
+          <div class="cfg-section">
+            <div class="cfg-title"><span>📊</span> Parâmetros RSI + Soros</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="cfg-row"><label>Período RSI</label><input type="number" id="cfg-rsi-per" value="14" min="5" max="30"/></div>
+              <div class="cfg-row"><label>RSI Sobrevenda</label><input type="number" id="cfg-rsi-ob" value="30" min="10" max="45"/></div>
+              <div class="cfg-row"><label>RSI Sobrecompra</label><input type="number" id="cfg-rsi-os" value="70" min="55" max="90"/></div>
+              <div class="cfg-row"><label>Duração contrato</label><input type="number" id="cfg-dur" value="1" min="1" max="10"/></div>
+              <div class="cfg-row"><label>Soros máx lucro (x)</label><input type="number" id="cfg-soros-max" value="10" min="2" max="20"/></div>
+              <div class="cfg-row"><label>Stop perdas seguidas</label><input type="number" id="cfg-soros-stop" value="3" min="1" max="10"/></div>
+            </div>
+            <button class="btn-cfg" style="background:var(--bg4);color:var(--text);border:1px solid var(--border)" onclick="saveConfig()">💾 Salvar configurações</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div id="right">
+      <div class="ptitle">Modo manual</div>
+      <div style="font-size:16px;font-weight:700" id="right-bal">$0.00 (0%)</div>
+
+      <div class="mfield"><label>Duração</label>
+        <div class="btn-grp">
+          <button class="bsm" onclick="adj('dur',-1)">−</button>
+          <span class="vdisp" id="v-dur">1</span>
+          <button class="bsm" onclick="adj('dur',1)">+</button>
+          <select style="width:auto;padding:2px 4px;font-size:10px;margin-left:4px" id="dur-unit"><option>tiques</option><option>min</option></select>
+        </div>
+      </div>
+      <div class="mfield"><label>Quantia</label>
+        <div class="btn-grp">
+          <button class="bsm" onclick="adj('stake',-1)">−</button>
+          <span class="vdisp" id="v-stake">1</span>
+          <button class="bsm" onclick="adj('stake',1)">+</button>
+        </div>
+      </div>
+      <div class="mfield"><label>Multiplicador</label>
+        <div class="btn-grp">
+          <button class="bsm" onclick="adj('mult',-1)">−</button>
+          <span class="vdisp" id="v-mult">1</span>
+          <button class="bsm" onclick="adj('mult',1)">+</button>
+        </div>
+      </div>
+
+      <button class="btn-rise" onclick="manualTrade('CALL')">
+        <span>↑ Rise</span><div style="text-align:right"><div style="font-size:10px;opacity:.7">0%</div><div style="font-size:9px;color:var(--text2)">0 USD</div></div>
+      </button>
+      <button class="btn-fall" onclick="manualTrade('PUT')">
+        <span>↓ Fall</span><div style="text-align:right"><div style="font-size:10px;opacity:.7">0%</div><div style="font-size:9px;color:var(--text2)">0 USD</div></div>
+      </button>
+
+      <div class="ai-side">
+        <div class="ptitle">IA — Análise RSI</div>
+        <div class="arow"><span style="color:var(--text2)">RSI</span><span id="r-rsi" style="font-weight:700;color:var(--blue)">50.0</span></div>
+        <div class="rsi-gauge"><div class="rsi-fill" id="r-fill" style="width:50%;background:var(--blue)"></div></div>
+        <div class="rsi-zones"><span style="color:var(--green)">≤30 Rise</span><span>50</span><span style="color:var(--red)">≥70 Fall</span></div>
+        <div class="arow" style="margin-top:6px"><span style="color:var(--text2)">Sinal</span><span id="r-sig" style="font-weight:700;color:var(--text2)">Aguardando...</span></div>
+        <div class="arow"><span style="color:var(--text2)">Confiança</span><span id="r-conf">—</span></div>
+        <div class="conf-bar"><div class="conf-fill" id="r-conf-fill" style="width:0%"></div></div>
+        <div class="arow"><span style="color:var(--text2)">Próximo</span><span id="r-next" style="color:var(--gold)">—</span></div>
+      </div>
+
+      <div class="ai-side">
+        <div class="ptitle">IA Claude — Status</div>
+        <div class="arow"><span style="color:var(--text2)">Status</span><span id="claude-status" style="color:var(--text2)">Não configurado</span></div>
+        <div class="arow"><span style="color:var(--text2)">Último sinal</span><span id="claude-last" style="color:var(--text2)">—</span></div>
+        <div class="arow"><span style="color:var(--text2)">Análises</span><span id="claude-count">0</span></div>
+        <button onclick="showTab('config')" style="margin-top:6px;width:100%;background:var(--bg4);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:5px;font-size:11px;cursor:pointer">⚙ Configurar IA ↗</button>
+      </div>
+
+      <div class="ai-side">
+        <div class="ptitle">Deriv — Conexão</div>
+        <div class="arow"><span style="color:var(--text2)">Ambiente</span><span id="env-lbl" style="color:#c8e02a;font-weight:700">Demo</span></div>
+        <div class="arow"><span style="color:var(--text2)">Conta</span><span id="acc-lbl" style="color:var(--text2)">—</span></div>
+        <div class="arow"><span style="color:var(--text2)">Saldo Deriv</span><span id="deriv-bal" style="font-weight:700">—</span></div>
+        <button onclick="showTab('config')" style="margin-top:6px;width:100%;background:var(--green);border:none;color:#000;border-radius:5px;padding:6px;font-size:11px;font-weight:700;cursor:pointer">Autenticar na Deriv ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={
+  running:false,mode:'demo',balance:0,startBal:0,
+  trades:0,wins:0,losses:0,profit:0,
+  price:4905.576,rsi:50,rsiHist:[],
+  candles:[],curCandle:null,candleTick:0,candlePeriod:10,
+  mkt:'R_10',tradeActive:false,tradeLog:[],
+  sorosLvl:0,sorosStake:1,sorosBaseLoss:0,sorosCycleProfit:0,
+  sorosMaxLvl:10,sorosMaxLoss:3,consecutiveLosses:0,
+  durVal:1,stakeVal:1,multVal:1,
+  ws:null,wsReady:false,tokenAuth:false,
+  ticks:[],tickCount:0,claudeCount:0,
+  cfgRsiOB:30,cfgRsiOS:70,cfgDur:1,
+  mktLabels:{R_10:'Volatility 10 Index · Deriv',R_25:'Volatility 25 Index · Deriv',R_50:'Volatility 50 Index · Deriv',R_75:'Volatility 75 Index · Deriv',R_100:'Volatility 100 Index · Deriv'}
+};
+
+const cvs=document.getElementById('cvs');
+const ctx=cvs.getContext('2d');
+const rsiCvs=document.getElementById('rsiCvs');
+const rCtx=rsiCvs.getContext('2d');
+
+function fp(v){return v.toFixed(4).replace(/\B(?=(\d{3})+(?!\d))/,',')}
+function fm(v){return(v>=0?'+$':'-$')+Math.abs(v).toFixed(2)}
+
+function resize(){
+  const w=document.getElementById('chart-wrap');
+  const rsi=document.getElementById('rsi-strip');
+  cvs.width=w.clientWidth;cvs.height=w.clientHeight;
+  rsiCvs.width=rsi.clientWidth;rsiCvs.height=48;
+}
+
+function addLog(msg,type='info'){
+  const log=document.getElementById('ai-log');
+  const d=document.createElement('div');
+  d.className='ai-log-line '+type;
+  d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  log.insertBefore(d,log.firstChild);
+  if(log.children.length>50)log.removeChild(log.lastChild);
+}
+
+// ── DERIV WEBSOCKET ──
+function connectDeriv(){
+  const appId=document.getElementById('cfg-appid').value.trim()||'16929';
+  const token=document.getElementById('cfg-token').value.trim();
+  const env=document.getElementById('cfg-env').value;
+  const host=env==='real'?'ws.binaryws.com':'frontend.binaryws.com';
+  const url=`wss://${host}/websockets/v3?app_id=${appId}`;
+
+  setConnStatus('pending','Conectando...');
+  addLog('Conectando ao Deriv WebSocket... '+url,'info');
+
+  if(S.ws){try{S.ws.close();}catch(e){}}
+
+  try{
+    S.ws=new WebSocket(url);
+  }catch(e){
+    setConnStatus('err','Erro: '+e.message);
+    addLog('Erro WebSocket: '+e.message,'loss');
+    startSimMode();return;
+  }
+
+  S.ws.onopen=()=>{
+    setConnStatus('ok','Conectado ✓');
+    addLog('WebSocket conectado com sucesso!','signal');
+    setWSDot(true);
+    document.getElementById('tick-info').textContent='Deriv Live';
+    if(token){
+      S.ws.send(JSON.stringify({authorize:token}));
+      addLog('Enviando autorização...','info');
+    } else {
+      addLog('Sem token — modo leitura (sem trades reais)','info');
+      subscribeTicksDeriv();
+    }
+  };
+
+  S.ws.onmessage=(e)=>{
+    const d=JSON.parse(e.data);
+    if(d.msg_type==='authorize'){
+      if(d.error){addLog('Erro auth: '+d.error.message,'loss');return;}
+      S.tokenAuth=true;
+      const acc=d.authorize;
+      document.getElementById('acc-lbl').textContent=acc.loginid;
+      document.getElementById('deriv-bal').textContent='$'+parseFloat(acc.balance).toFixed(2);
+      S.balance=parseFloat(acc.balance);S.startBal=S.balance;
+      document.getElementById('bal-top').textContent='$'+S.balance.toFixed(2);
+      addLog('Autenticado: '+acc.loginid+' | Saldo: $'+acc.balance,'signal');
+      subscribeTicksDeriv();
+    }
+    if(d.msg_type==='tick'&&d.tick){
+      const p=parseFloat(d.tick.quote);
+      processTick(p);
+    }
+    if(d.msg_type==='buy'){
+      if(d.error){addLog('Erro trade: '+d.error.message,'loss');S.tradeActive=false;return;}
+      addLog('Contrato aberto: '+d.buy.contract_id,'trade');
+      monitorContract(d.buy.contract_id);
+    }
+    if(d.msg_type==='proposal_open_contract'){
+      const c=d.proposal_open_contract;
+      if(c.is_sold){
+        const profit=parseFloat(c.profit);
+        resolveRealTrade(profit,c.contract_type);
+      }
+    }
+  };
+
+  S.ws.onerror=()=>{
+    setConnStatus('err','Erro de conexão');
+    addLog('Erro WebSocket — usando modo simulado','loss');
+    setWSDot(false);
+    startSimMode();
+  };
+
+  S.ws.onclose=()=>{
+    setConnStatus('err','Desconectado');
+    setWSDot(false);
+    addLog('WebSocket desconectado','info');
+  };
+}
+
+function subscribeTicksDeriv(){
+  if(!S.ws||S.ws.readyState!==1)return;
+  S.ws.send(JSON.stringify({ticks:S.mkt,subscribe:1}));
+  addLog('Inscrito em tiques: '+S.mkt,'info');
+}
+
+function monitorContract(id){
+  if(!S.ws||S.ws.readyState!==1)return;
+  setTimeout(()=>{
+    S.ws.send(JSON.stringify({proposal_open_contract:1,contract_id:id,subscribe:1}));
+  },500);
+}
+
+function setConnStatus(type,msg){
+  const el=document.getElementById('conn-status');
+  const dot=document.getElementById('conn-dot');
+  const txt=document.getElementById('conn-text');
+  el.className='conn-status '+type;
+  dot.className='dot '+type;
+  txt.textContent=msg;
+}
+function setWSDot(on){
+  const d=document.getElementById('ws-dot');
+  d.className='ws-dot '+(on?'on':'');
+  document.getElementById('ws-status').textContent=on?'Conectado':'Desconectado';
+}
+
+// ── SIM MODE ──
+let simInterval=null;
+function startSimMode(){
+  document.getElementById('tick-info').textContent='Simulado';
+  if(S.balance===0){S.balance=10000;S.startBal=10000;}
+  addLog('Modo simulado ativo — conecte a API para operar de verdade','info');
+  if(!simInterval)simInterval=setInterval(()=>{
+    const vol=S.mkt==='R_10'?0.3:S.mkt==='R_25'?0.7:S.mkt==='R_50'?1.4:S.mkt==='R_75'?2.5:4.5;
+    S.price+=((Math.random()-0.5)*vol);
+    S.price=Math.max(100,S.price);
+    processTick(S.price);
+  },700);
+}
+
+// ── TICK PROCESSING ──
+function processTick(p){
+  S.price=p;S.tickCount++;
+  if(!S.curCandle)S.curCandle={o:p,h:p,l:p,c:p,bull:true};
+  S.curCandle.h=Math.max(S.curCandle.h,p);
+  S.curCandle.l=Math.min(S.curCandle.l,p);
+  S.curCandle.c=p;
+  S.curCandle.bull=p>=S.curCandle.o;
+  S.candleTick++;
+  if(S.candleTick>=S.candlePeriod){
+    S.candles.push({...S.curCandle});
+    if(S.candles.length>100)S.candles.shift();
+    S.curCandle={o:p,h:p,l:p,c:p,bull:true};
+    S.candleTick=0;
+    calcRSI();
+  }
+  const freq=parseInt(document.getElementById('cfg-ai-freq').value)||10;
+  if(S.tickCount%freq===0&&document.getElementById('cfg-claude').value.trim()){
+    claudeAnalyze();
+  }
+  if(S.running&&!S.tradeActive)aiCheck();
+  updateUI();drawChart();drawRSI();
+}
+
+// ── RSI ──
+function calcRSI(){
+  const c=S.candles.map(x=>x.c);
+  const per=parseInt(document.getElementById('cfg-rsi-per').value)||14;
+  if(c.length<per+1){S.rsi=50;return;}
+  let g=0,l=0;
+  for(let i=c.length-per;i<c.length;i++){
+    const d=c[i]-c[i-1];
+    if(d>0)g+=d;else l-=d;
+  }
+  const rs=g/(l||0.001);
+  S.rsi=100-(100/(1+rs));
+  S.rsiHist.push(S.rsi);
+  if(S.rsiHist.length>80)S.rsiHist.shift();
+}
+
+function getSignal(){
+  const ob=S.cfgRsiOB||30;
+  const os=S.cfgRsiOS||70;
+  if(S.rsi<=ob)return{dir:'CALL',conf:Math.min(96,68+(ob-S.rsi)*1.8)};
+  if(S.rsi>=os)return{dir:'PUT',conf:Math.min(96,68+(S.rsi-os)*1.8)};
+  return{dir:'wait',conf:0};
+}
+
+// ── IA CHECK ──
+function aiCheck(){
+  const sig=getSignal();
+  if(sig.dir==='wait')return;
+  const speed=document.getElementById('speed').value;
+  if(speed.includes('Preciso')&&sig.conf<82)return;
+  if(speed.includes('Balanceado')&&sig.conf<70)return;
+  placeTrade(sig.dir);
+}
+
+// ── SOROS MANAGEMENT ──
+function placeTrade(dir){
+  if(S.tradeActive)return;
+  S.tradeActive=true;
+  const baseStake=parseFloat(document.getElementById('stake').value)||1;
+  S.sorosStake=parseFloat((baseStake+S.sorosCycleProfit).toFixed(2));
+  if(S.sorosStake<0.35)S.sorosStake=0.35;
+
+  addLog(`Trade ${dir==='CALL'?'↑ RISE':'↓ FALL'} | Stake: $${S.sorosStake.toFixed(2)} | RSI: ${S.rsi.toFixed(1)} | Soros nível ${S.sorosLvl}`,'trade');
+
+  const badge=document.getElementById('sig-badge');
+  badge.textContent=dir==='CALL'?'↑ RISE':'↓ FALL';
+  badge.className='sig-badge '+(dir==='CALL'?'rise':'fall');
+
+  if(S.tokenAuth&&S.ws&&S.ws.readyState===1){
+    const dur=parseInt(document.getElementById('cfg-dur').value)||1;
+    S.ws.send(JSON.stringify({
+      buy:1,price:S.sorosStake,
+      parameters:{
+        amount:S.sorosStake,basis:'stake',
+        contract_type:dir,currency:'USD',
+        duration:dur,duration_unit:'t',
+        symbol:S.mkt
+      }
+    }));
+  } else {
+    setTimeout(()=>resolveSimTrade(dir),2000);
+  }
+}
+
+function resolveSimTrade(dir){
+  const sig=getSignal();
+  const winProb=sig.dir===dir?0.60:0.48;
+  const win=Math.random()<winProb;
+  const payout=win?parseFloat((S.sorosStake*0.92).toFixed(2)):-S.sorosStake;
+  resolveTradeResult(win,payout,dir);
+}
+
+function resolveRealTrade(profit,contractType){
+  const win=profit>0;
+  resolveTradeResult(win,profit,contractType==='CALL'?'CALL':'PUT');
+}
+
+function resolveTradeResult(win,payout,dir){
+  S.trades++;
+  if(win){
+    S.wins++;S.consecutiveLosses=0;
+    S.sorosCycleProfit+=Math.abs(payout);
+    S.sorosLvl=Math.min(S.sorosMaxLvl,S.sorosLvl+1);
+    addLog(`✓ WIN +$${Math.abs(payout).toFixed(2)} | Ciclo Soros: ${S.sorosLvl}/${S.sorosMaxLvl}`,'win');
+    if(S.sorosLvl>=S.sorosMaxLvl){
+      addLog(`🎯 SOROS COMPLETO! Lucro ciclo: $${S.sorosCycleProfit.toFixed(2)} — reiniciando ciclo`,'signal');
+      S.sorosLvl=0;S.sorosCycleProfit=0;
+    }
+  } else {
+    S.losses++;S.consecutiveLosses++;
+    S.sorosCycleProfit=Math.max(0,S.sorosCycleProfit-S.sorosStake);
+    if(S.sorosCycleProfit===0)S.sorosLvl=0;
+    addLog(`✗ LOSS -$${Math.abs(payout).toFixed(2)} | Perdas seguidas: ${S.consecutiveLosses}/${S.sorosMaxLoss}`,'loss');
+    if(S.consecutiveLosses>=S.sorosMaxLoss){
+      addLog(`🛑 STOP: ${S.sorosMaxLoss} perdas seguidas — IA pausada por 30s`,'loss');
+      S.running=false;
+      document.getElementById('btn-ia').textContent='▶ Iniciar IA';
+      document.getElementById('btn-ia').className='btn-start idle';
+      setTimeout(()=>{
+        addLog('IA disponível novamente','info');
+        S.consecutiveLosses=0;S.sorosLvl=0;S.sorosCycleProfit=0;
+      },30000);
+    }
+  }
+  S.balance+=payout;S.profit+=payout;
+  S.tradeLog.unshift({dir,win,payout,rsi:S.rsi,price:S.price,time:new Date().toLocaleTimeString()});
+  if(S.tradeLog.length>60)S.tradeLog.pop();
+  document.getElementById('sig-badge').className='sig-badge';
+  S.tradeActive=false;
+  updateTradePanel();
+  checkLimits();
+}
+
+function checkLimits(){
+  const tp=parseFloat(document.getElementById('tp').value)||9999;
+  const sl=parseFloat(document.getElementById('sl').value)||9999;
+  if(S.profit>=tp){addLog(`✅ LUCRO ALVO $${tp} atingido! IA parada.`,'signal');S.running=false;document.getElementById('btn-ia').className='btn-start idle';document.getElementById('btn-ia').textContent='▶ Iniciar IA';}
+  if(S.profit<=-sl){addLog(`🛑 STOP LOSS $${sl} atingido! IA parada.`,'loss');S.running=false;document.getElementById('btn-ia').className='btn-start idle';document.getElementById('btn-ia').textContent='▶ Iniciar IA';}
+}
+
+// ── CLAUDE IA ──
+async function claudeAnalyze(){
+  const key=document.getElementById('cfg-claude').value.trim();
+  if(!key)return;
+  S.claudeCount++;
+  document.getElementById('claude-count').textContent=S.claudeCount;
+  const prices=S.candles.slice(-20).map(c=>c.c.toFixed(4)).join(', ');
+  const prompt=`Você é uma IA especialista em trading de opções binárias na corretora Deriv.
+Dados atuais:
+- Mercado: ${S.mkt}
+- Preço atual: ${fp(S.price)}
+- RSI (14): ${S.rsi.toFixed(2)}
+- Últimos 20 fechamentos: ${prices}
+- Nível Soros: ${S.sorosLvl}/${S.sorosMaxLvl}
+- Perdas seguidas: ${S.consecutiveLosses}/${S.sorosMaxLoss}
+
+Com base no RSI e na tendência dos preços, qual é sua recomendação para o próximo trade?
+Responda em português, de forma concisa (máx 2 frases): indique RISE, FALL ou AGUARDAR e o motivo principal.`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await r.json();
+    if(data.content&&data.content[0]){
+      const msg=data.content[0].text;
+      addLog('🧠 Claude: '+msg,'signal');
+      document.getElementById('claude-status').textContent='Ativo ✓';
+      document.getElementById('claude-status').style.color='var(--green)';
+      document.getElementById('claude-last').textContent=msg.substring(0,30)+'...';
+    }
+  }catch(e){
+    addLog('Erro Claude API: '+e.message,'loss');
+  }
+}
+
+async function testClaude(){
+  addLog('Testando conexão com Claude...','info');
+  await claudeAnalyze();
+}
+
+// ── UI ──
+function updateUI(){
+  document.getElementById('price-big').textContent=fp(S.price);
+  const last=S.candles[S.candles.length-1];
+  if(last){
+    document.getElementById('o-o').textContent=fp(last.o);
+    document.getElementById('o-h').textContent=fp(last.h);
+    document.getElementById('o-l').textContent=fp(last.l);
+    document.getElementById('o-c').textContent=fp(last.c);
+  }
+  const rv=S.rsi.toFixed(1);
+  document.getElementById('rsi-lbl-val').textContent=rv;
+  document.getElementById('r-rsi').textContent=rv;
+  const fill=document.getElementById('r-fill');
+  fill.style.width=S.rsi+'%';
+  fill.style.background=S.rsi<=30?'var(--green)':S.rsi>=70?'var(--red)':'var(--blue)';
+  const rsiZone=document.getElementById('rsi-zone');
+  if(S.rsi<=30){rsiZone.textContent='Sobrevenda — Sinal RISE';rsiZone.style.color='var(--green)';}
+  else if(S.rsi>=70){rsiZone.textContent='Sobrecompra — Sinal FALL';rsiZone.style.color='var(--red)';}
+  else{rsiZone.textContent='Neutro';rsiZone.style.color='var(--text2)';}
+  const sig=getSignal();
+  const sigEl=document.getElementById('r-sig');
+  const confEl=document.getElementById('r-conf');
+  const confFill=document.getElementById('r-conf-fill');
+  const nextEl=document.getElementById('r-next');
+  if(sig.dir==='CALL'){sigEl.textContent='↑ RISE — Sobrevenda';sigEl.style.color='var(--green)';confEl.textContent=sig.conf.toFixed(0)+'%';confFill.style.width=sig.conf+'%';confFill.style.background='var(--green)';nextEl.textContent='Rise';}
+  else if(sig.dir==='PUT'){sigEl.textContent='↓ FALL — Sobrecompra';sigEl.style.color='var(--red)';confEl.textContent=sig.conf.toFixed(0)+'%';confFill.style.width=sig.conf+'%';confFill.style.background='var(--red)';nextEl.textContent='Fall';}
+  else{sigEl.textContent='Aguardando sinal...';sigEl.style.color='var(--text2)';confEl.textContent='—';confFill.style.width='0%';nextEl.textContent='—';}
+  const pnl=S.profit;
+  const pct=S.startBal>0?((pnl/S.startBal)*100).toFixed(2):0;
+  const pnlEl=document.getElementById('pnl-display');
+  pnlEl.textContent=(pnl>=0?'+$':'-$')+Math.abs(pnl).toFixed(2)+' ('+pct+'%)';
+  pnlEl.style.color=pnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('bal-top').textContent='$'+S.balance.toFixed(2);
+  const rBal=document.getElementById('right-bal');
+  rBal.textContent='$'+S.balance.toFixed(2)+' ('+(pnl>=0?'+':'')+pct+'%)';
+  rBal.style.color=pnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('s-trades').textContent=S.trades;
+  document.getElementById('s-wins').textContent=S.wins;
+  document.getElementById('s-losses').textContent=S.losses;
+  const spEl=document.getElementById('s-profit');
+  spEl.textContent=fm(S.profit);spEl.className=S.profit>=0?'pos':'neg';
+  document.getElementById('s-wr').textContent=S.trades>0?Math.round(S.wins/S.trades*100)+'%':'—';
+  document.getElementById('soros-lvl').textContent=S.sorosLvl+' / '+S.sorosMaxLvl;
+  document.getElementById('soros-fill').style.width=(S.sorosLvl/S.sorosMaxLvl*100)+'%';
+  document.getElementById('soros-stake').textContent='$'+S.sorosStake.toFixed(2);
+  document.getElementById('soros-losses').textContent=S.consecutiveLosses+' / '+S.sorosMaxLoss;
+  const spf=document.getElementById('soros-profit');
+  spf.textContent='$'+S.sorosCycleProfit.toFixed(2);
+  spf.style.color=S.sorosCycleProfit>0?'var(--green)':'var(--text2)';
+}
+
+function updateTradePanel(){
+  const p=document.getElementById('view-trades');
+  p.innerHTML='';
+  S.tradeLog.slice(0,30).forEach(t=>{
+    const d=document.createElement('div');d.className='trade-item';
+    d.innerHTML=`<div><span class="tdir ${t.dir==='CALL'?'rise':'fall'}">${t.dir==='CALL'?'↑ RISE':'↓ FALL'}</span><span style="font-size:10px;color:var(--text2);margin-left:6px">${t.time}</span><span style="font-size:10px;color:var(--text2);margin-left:4px">RSI:${t.rsi.toFixed(1)}</span></div><div><span class="tres ${t.win?'pos':'neg'}">${t.win?'+$':'-$'}${Math.abs(t.payout).toFixed(2)}</span></div>`;
+    p.appendChild(d);
+  });
+}
+
+// ── CHART ──
+function drawChart(){
+  const w=cvs.width,h=cvs.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#08090c';ctx.fillRect(0,0,w,h);
+  const all=[...S.candles];if(S.curCandle)all.push(S.curCandle);
+  if(all.length<2)return;
+  const vis=all.slice(-55);
+  const mx=Math.max(...vis.map(c=>c.h)),mn=Math.min(...vis.map(c=>c.l));
+  const rng=mx-mn||1;
+  const pad={t:58,b:8,l:2,r:68};
+  const cw=Math.floor((w-pad.l-pad.r)/vis.length);
+  const bw=Math.max(2,cw-Math.max(1,Math.floor(cw*.2)));
+  const gap=Math.floor((cw-bw)/2);
+  ctx.strokeStyle='#1c2130';ctx.lineWidth=0.5;
+  for(let i=0;i<5;i++){const y=pad.t+(h-pad.t-pad.b)*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();}
+  ctx.font='9px Barlow';ctx.fillStyle='#7a8899';ctx.textAlign='right';
+  for(let i=0;i<5;i++){
+    const y=pad.t+(h-pad.t-pad.b)*i/4;
+    const p=mx-rng*(i/4);
+    ctx.fillText(fp(p),w-4,y+3);
+  }
+  const pY=p=>pad.t+(mx-p)/rng*(h-pad.t-pad.b);
+  vis.forEach((c,i)=>{
+    const x=pad.l+i*cw+gap;
+    const col=c.bull?'#00d084':'#ff4455';
+    ctx.strokeStyle=col;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x+Math.floor(bw/2),pY(c.h));ctx.lineTo(x+Math.floor(bw/2),pY(c.l));ctx.stroke();
+    ctx.fillStyle=col;
+    const yo=pY(c.o),yc=pY(c.c);
+    ctx.fillRect(x,Math.min(yo,yc),bw,Math.max(1,Math.abs(yo-yc)));
+  });
+  ctx.strokeStyle='#3b8ff5';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(pad.l,pY(S.price));ctx.lineTo(w-pad.r,pY(S.price));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#3b8ff5';ctx.fillRect(w-pad.r+1,pY(S.price)-9,pad.r-2,18);
+  ctx.fillStyle='#fff';ctx.font='bold 9px Share Tech Mono';ctx.textAlign='center';
+  ctx.fillText(fp(S.price),w-pad.r/2,pY(S.price)+4);
+}
+
+function drawRSI(){
+  const w=rsiCvs.width,h=rsiCvs.height;
+  rCtx.clearRect(0,0,w,h);
+  rCtx.fillStyle='#131720';rCtx.fillRect(0,0,w,h);
+  const data=S.rsiHist.slice(-55);if(data.length<2)return;
+  rCtx.strokeStyle='#1c2130';rCtx.lineWidth=0.5;
+  [30,50,70].forEach(v=>{const y=h-(v/100)*h;rCtx.beginPath();rCtx.moveTo(0,y);rCtx.lineTo(w-60,y);rCtx.stroke();});
+  rCtx.strokeStyle='rgba(59,143,245,.85)';rCtx.lineWidth=1.5;
+  rCtx.beginPath();
+  data.forEach((v,i)=>{
+    const x=(i/(data.length-1))*(w-62);
+    const y=h-(v/100)*h;
+    i===0?rCtx.moveTo(x,y):rCtx.lineTo(x,y);
+  });
+  rCtx.stroke();
+}
+
+// ── CONTROLS ──
+function toggleIA(){
+  S.running=!S.running;
+  const btn=document.getElementById('btn-ia');
+  if(S.running){
+    btn.textContent='■ Parar IA';btn.className='btn-start running';
+    addLog('IA iniciada — Estratégia Soros | RSI OB:'+S.cfgRsiOB+' OS:'+S.cfgRsiOS,'signal');
+  }else{
+    btn.textContent='▶ Iniciar IA';btn.className='btn-start idle';
+    addLog('IA parada pelo usuário','info');
+    document.getElementById('sig-badge').className='sig-badge';
+  }
+}
+
+function manualTrade(dir){
+  if(S.tradeActive){addLog('Trade em andamento...','info');return;}
+  placeTrade(dir);
+}
+
+function toggleMode(){
+  S.mode=S.mode==='demo'?'real':'demo';
+  const pill=document.getElementById('mode-pill');
+  const env=document.getElementById('env-lbl');
+  if(S.mode==='real'){
+    pill.textContent='REAL';pill.className='mode-pill real';
+    env.textContent='Real';env.style.color='var(--green)';
+    addLog('⚠ Modo REAL ativado — operações com dinheiro real!','loss');
+  }else{
+    pill.textContent='DEMO';pill.className='mode-pill demo';
+    env.textContent='Demo';env.style.color='#c8e02a';
+    addLog('Modo Demo ativado','info');
+  }
+  if(document.getElementById('cfg-env'))
+    document.getElementById('cfg-env').value=S.mode;
+}
+
+function changeMkt(){
+  S.mkt=document.getElementById('mkt').value;
+  S.candles=[];S.curCandle=null;S.candleTick=0;S.rsiHist=[];
+  document.getElementById('sym-lbl').textContent=S.mktLabels[S.mkt];
+  addLog('Mercado alterado para: '+S.mkt,'info');
+  if(S.ws&&S.ws.readyState===1)subscribeTicksDeriv();
+}
+
+function saveConfig(){
+  S.cfgRsiOB=parseInt(document.getElementById('cfg-rsi-ob').value)||30;
+  S.cfgRsiOS=parseInt(document.getElementById('cfg-rsi-os').value)||70;
+  S.sorosMaxLvl=parseInt(document.getElementById('cfg-soros-max').value)||10;
+  S.sorosMaxLoss=parseInt(document.getElementById('cfg-soros-stop').value)||3;
+  addLog('Configurações salvas: RSI OB='+S.cfgRsiOB+' OS='+S.cfgRsiOS+' Soros max='+S.sorosMaxLvl+' stop='+S.sorosMaxLoss,'signal');
+}
+
+function showTab(tab){
+  ['chart','trades','config'].forEach(t=>{
+    document.getElementById('view-'+t).style.display='none';
+    const tabEl=document.getElementById('tab-'+t);
+    if(tabEl)tabEl.classList.remove('active');
+  });
+  document.getElementById('view-'+tab).style.display=tab==='trades'?'flex':tab==='config'?'block':'flex';
+  const tabEl=document.getElementById('tab-'+tab);
+  if(tabEl)tabEl.classList.add('active');
+  if(tab==='chart'){setTimeout(()=>{resize();drawChart();drawRSI();},50);}
+}
+
+function adj(f,d){
+  if(f==='dur'){S.durVal=Math.max(1,S.durVal+d);document.getElementById('v-dur').textContent=S.durVal;}
+  if(f==='stake'){S.stakeVal=Math.max(1,S.stakeVal+d);document.getElementById('v-stake').textContent=S.stakeVal;}
+  if(f==='mult'){S.multVal=Math.max(1,S.multVal+d);document.getElementById('v-mult').textContent=S.multVal;}
+}
+
+// ── INIT ──
+resize();
+for(let i=0;i<35;i++){
+  S.price+=(Math.random()-.5)*.5;
+  S.price=Math.max(100,S.price);
+  S.candleTick++;
+  if(!S.curCandle)S.curCandle={o:S.price,h:S.price,l:S.price,c:S.price,bull:true};
+  S.curCandle.h=Math.max(S.curCandle.h,S.price);
+  S.curCandle.l=Math.min(S.curCandle.l,S.price);
+  S.curCandle.c=S.price;S.curCandle.bull=S.curCandle.c>=S.curCandle.o;
+  if(S.candleTick>=S.candlePeriod){
+    S.candles.push({...S.curCandle});
+    S.curCandle={o:S.price,h:S.price,l:S.price,c:S.price,bull:true};
+    S.candleTick=0;calcRSI();
+  }
+}
+startSimMode();
+drawChart();drawRSI();updateUI();
+window.addEventListener('resize',()=>{resize();drawChart();drawRSI();});
+</script>
